@@ -1,0 +1,21 @@
+# Secrets: API keys live in .env locally and in Vercel's settings online, never in git
+.env
+.env.*
+
+# What people typed into the chat (local logs) and eval run outputs/backups
+logs/
+eval_results/
+
+# Big or old data: the raw download cache and earlier article snapshots (articles_v2.json is the live one)
+raw_cache/
+articles.json
+articles_v1_backup.json
+*.log
+
+# Python / OS / Vercel clutter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.vercel/

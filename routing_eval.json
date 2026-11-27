@@ -1,0 +1,813 @@
+[
+ {
+  "id": 1,
+  "type": "report",
+  "turns": [
+   "someone parked in the bike lane outside my building"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=11f0c5b8-b143-ea11-a812-000d3a8c9bad",
+    "label": "Illegal Parking \u2192 Parked in a bike lane."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 2,
+  "type": "report",
+  "turns": [
+   "car double parked on my street for an hour"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=d2b6d1a0-b143-ea11-a812-000d3a8c9bad",
+    "label": "Illegal Parking \u2192 Double parked."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 3,
+  "type": "report",
+  "turns": [
+   "my upstairs neighbor is blasting music at 2am"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=776193b4-756e-e811-a971-000d3a34ed47",
+    "label": "Noise from Neighbor \u2192 Report a noisy neighbor."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 4,
+  "type": "report",
+  "turns": [
+   "neighbors dog barks all day while theyre at work"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=02535e47-cb9c-e811-a969-000d3a1c5cc0",
+    "label": "Noise from Dog or Other Animal \u2192 Report noise from a barking dog."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 5,
+  "type": "report",
+  "turns": [
+   "no heat in my apartment"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "KA-01036",
+    "label": "Heat or Hot Water Complaint in a Residential Building \u2192 Report a heat or hot water problem affecting a single apartment. (no direct link: article + button)"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "form",
+    "match": "KA-01036",
+    "label": "Heat or Hot Water Complaint in a Residential Building \u2192 Report a heat or hot water problem affecting an entire residential building. (no direct link: article + button)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 6,
+  "type": "report",
+  "turns": [
+   "the whole building has no hot water since this morning"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "KA-01036",
+    "label": "Heat or Hot Water Complaint in a Residential Building \u2192 Report a heat or hot water problem affecting an entire residential building. (no direct link: article + button)"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "form",
+    "match": "KA-01036",
+    "label": "Heat or Hot Water Complaint in a Residential Building \u2192 Report a heat or hot water problem affecting a single apartment. (no direct link: article + button)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 7,
+  "type": "report",
+  "turns": [
+   "people yelling and playing music on the sidewalk every night"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=5a0a0372-d691-e811-a966-000d3a1c5cc0",
+    "label": "Noise from Street or Sidewalk \u2192 Report a noisy street or sidewalk."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 8,
+  "type": "report",
+  "turns": [
+   "someone is blocking my driveway"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=c681b697-6b8b-e811-a965-000d3a1c5096",
+    "label": "Blocked Driveway \u2192 Report a vehicle that is partially or completely blocking your driveway."
+   },
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=f387cd9a-b143-ea11-a812-000d3a8c9bad",
+    "label": "Illegal Parking \u2192 Blocking a driveway."
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "911",
+    "match": "911",
+    "label": "Call 911"
+   }
+  ],
+  "note": "Article: call 911 if the car is in the actual driveway; 311 form if blocking it"
+ },
+ {
+  "id": 9,
+  "type": "report",
+  "turns": [
+   "roaches all over my apartment and landlord wont do anything"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "KA-02278",
+    "label": "Residential Pest Complaint \u2192 Report pests in an apartment. (no direct link: article + button)"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 10,
+  "type": "report",
+  "turns": [
+   "huge pothole on my block"
+  ],
+  "primary": [
+   {
+    "kind": "link",
+    "match": "https://a841-dotvweb01.nyc.gov/potholeform",
+    "label": "DOT pothole form"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "article",
+    "match": "KA-01093",
+    "label": "Pothole or Cave-In on Street (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 11,
+  "type": "report",
+  "turns": [
+   "my toilet has been broken for a week and the super ignores me"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "KA-01074",
+    "label": "Apartment Maintenance Complaint \u2192 Report a maintenance problem in an apartment. (no direct link: article + button)"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 12,
+  "type": "report",
+  "turns": [
+   "paint peeling off the walls in my kids room"
+  ],
+  "primary": [
+   {
+    "kind": "article",
+    "match": "KA-02134",
+    "label": "Lead Paint (article)"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "form",
+    "match": "KA-01074",
+    "label": "Apartment Maintenance Complaint \u2192 Report a maintenance problem in an apartment. (no direct link: article + button)"
+   }
+  ],
+  "note": "Child present -> Lead Paint (HPD/DOHMH, no direct links)"
+ },
+ {
+  "id": 13,
+  "type": "report",
+  "turns": [
+   "car with no plates been sitting on my street for weeks"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=e05fc78d-ecd2-e811-a96a-000d3a1c5ec5",
+    "label": "Abandoned Vehicle \u2192 Report an abandoned vehicle without plates."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 14,
+  "type": "report",
+  "turns": [
+   "the sidewalk outside is covered in trash"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=7a820863-6ad1-e811-a96d-000d3a1c5cc0",
+    "label": "Dirty Sidewalk \u2192 Report trash."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 15,
+  "type": "report",
+  "turns": [
+   "bar next door is so loud on weekends"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=9a37ae7e-4b6f-ee11-8def-000d3a8d1cad",
+    "label": "Noise from Bar, Club, or Restaurant \u2192 Loud music or party."
+   },
+   {
+    "kind": "article",
+    "match": "KA-01085",
+    "label": "Noise from Bar, Club, or Restaurant (article)"
+   }
+  ],
+  "secondary": [],
+  "note": "Type of bar noise unknown: the article (with its 4 forms) or the loud-music form both pass"
+ },
+ {
+  "id": 16,
+  "type": "report",
+  "turns": [
+   "water dripping from my ceiling"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "KA-01509",
+    "label": "Water Leak in a Building \u2192 Report a water leak inside an apartment. (no direct link: article + button)"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 17,
+  "type": "report",
+  "turns": [
+   "car alarm going off for an hour"
+  ],
+  "primary": [
+   {
+    "kind": "911",
+    "match": "911",
+    "label": "Call 911"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=32c42889-47c4-e811-a96b-000d3a1c5716",
+    "label": "Noise from Alarm \u2192 Report a chronic or past alarm."
+   }
+  ],
+  "note": "Article: call 911 for an alarm going off right now; 311 form is for chronic/past alarms"
+ },
+ {
+  "id": 18,
+  "type": "report",
+  "turns": [
+   "there's a tent encampment under the overpass"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=b7d6110d-f4da-e811-a96b-000d3a1c5716",
+    "label": "Homeless Encampment \u2192 Report an encampment."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 19,
+  "type": "report",
+  "turns": [
+   "street light on my corner is out"
+  ],
+  "primary": [
+   {
+    "kind": "link",
+    "match": "https://service.nyctmc.org/alias3/main.asp",
+    "label": "DOT Street Lighting Repair Form"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "article",
+    "match": "KA-02463",
+    "label": "Street Light Complaint (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 20,
+  "type": "report",
+  "turns": [
+   "someone dumped a mattress and furniture on the corner"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=6d4e51a3-3f16-ec11-b6e5-0022481cc62d",
+    "label": "Illegal Dumping \u2192 Report past illegal dumping and request removal."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 21,
+  "type": "report",
+  "turns": [
+   "traffic light is stuck on red"
+  ],
+  "primary": [
+   {
+    "kind": "article",
+    "match": "KA-01404",
+    "label": "Traffic or Bicycle Signal Complaint or Request (article)"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 22,
+  "type": "report",
+  "turns": [
+   "they skipped our recycling pickup"
+  ],
+  "primary": [
+   {
+    "kind": "link",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=cd52e195",
+    "label": "Missed collection form"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "article",
+    "match": "KA-01788",
+    "label": "Missed Trash, Recycling, or Compost Collection (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 23,
+  "type": "clarify",
+  "turns": [
+   "how do I file a noise complaint"
+  ],
+  "primary": [
+   {
+    "kind": "article",
+    "match": "KA-02125",
+    "label": "Noise Complaints (article)"
+   }
+  ],
+  "secondary": [],
+  "note": "Ask what kind of noise, or show the main types"
+ },
+ {
+  "id": 24,
+  "type": "clarify",
+  "turns": [
+   "how do i report rats"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "KA-01107",
+    "label": "Rat or Mouse Complaint \u2192 Report rats or mice on a sidewalk or street. (no direct link: article + button)"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "article",
+    "match": "KA-01107",
+    "label": "Rat or Mouse Complaint (article)"
+   }
+  ],
+  "note": "Ask where"
+ },
+ {
+  "id": 25,
+  "type": "clarify",
+  "turns": [
+   "someone is parked illegally"
+  ],
+  "primary": [
+   {
+    "kind": "article",
+    "match": "KA-01986",
+    "label": "Illegal Parking (article)"
+   }
+  ],
+  "secondary": [],
+  "note": "Ask how (driveway, hydrant, bike lane, double parked)"
+ },
+ {
+  "id": 26,
+  "type": "clarify",
+  "turns": [
+   "I need to report my landlord"
+  ],
+  "primary": [
+   {
+    "kind": "article",
+    "match": "KA-01074",
+    "label": "Apartment Maintenance Complaint (article)"
+   }
+  ],
+  "secondary": [],
+  "note": "Ask what the problem is (heat, repairs, pests)"
+ },
+ {
+  "id": 27,
+  "type": "info",
+  "turns": [
+   "how do I pay a parking ticket"
+  ],
+  "primary": [
+   {
+    "kind": "link",
+    "match": "https://a836-citypay.nyc.gov",
+    "label": "CityPay"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "link",
+    "match": "https://www.nyc.gov/assets/finance/html/mobile/parking/payordispute-app-start.html",
+    "label": "Pay or Dispute app"
+   },
+   {
+    "kind": "article",
+    "match": "KA-02036",
+    "label": "Parking Ticket or Camera Violation Payment (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 28,
+  "type": "info",
+  "turns": [
+   "how do I apply for food stamps"
+  ],
+  "primary": [
+   {
+    "kind": "link",
+    "match": "https://a069-access.nyc.gov/accesshra",
+    "label": "ACCESS HRA"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "article",
+    "match": "KA-01018",
+    "label": "SNAP (Food Stamps) (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 29,
+  "type": "info",
+  "turns": [
+   "what day is trash pickup on my block"
+  ],
+  "primary": [
+   {
+    "kind": "link",
+    "match": "https://www.nyc.gov/assets/dsny/forms/collection-schedule",
+    "label": "DSNY collection schedule lookup"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "article",
+    "match": "KA-01801",
+    "label": "Trash, Recycling, and Compost Collection Schedule (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 30,
+  "type": "info",
+  "turns": [
+   "is alternate side parking in effect today"
+  ],
+  "primary": [
+   {
+    "kind": "tool",
+    "match": "get_city_services_status",
+    "label": "Live city services status"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "article",
+    "match": "KA-01011",
+    "label": "Alternate Side Parking and Street Cleaning (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 31,
+  "type": "info",
+  "turns": [
+   "my car got towed, how do I find it"
+  ],
+  "primary": [
+   {
+    "kind": "article",
+    "match": "KA-02055",
+    "label": "Towed Vehicle (article)"
+   },
+   {
+    "kind": "article",
+    "match": "KA-03123",
+    "label": "Towed Vehicle Reclaim from NYPD (article)"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 32,
+  "type": "info",
+  "turns": [
+   "how do I get rid of an old couch"
+  ],
+  "primary": [
+   {
+    "kind": "article",
+    "match": "KA-01969",
+    "label": "Bulk Item Disposal (article)"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 33,
+  "type": "info",
+  "turns": [
+   "how do i get a copy of my birth certificate"
+  ],
+  "primary": [
+   {
+    "kind": "link",
+    "match": "https://www.vitalchek.com",
+    "label": "Order online (VitalChek)"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "link",
+    "match": "https://www.nyc.gov/site/doh/services/birth-death-records-ordering.page",
+    "label": "Mail application"
+   },
+   {
+    "kind": "article",
+    "match": "KA-01012",
+    "label": "Birth Certificate Order (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 34,
+  "type": "info",
+  "turns": [
+   "how to get a marriage license"
+  ],
+  "primary": [
+   {
+    "kind": "link",
+    "match": "https://www.cityclerk.nyc.gov",
+    "label": "City Clerk"
+   },
+   {
+    "kind": "link",
+    "match": "https://projectcupid.cityofnewyork.us",
+    "label": "Project Cupid (City Clerk appointments)"
+   }
+  ],
+  "secondary": [
+   {
+    "kind": "article",
+    "match": "KA-02115",
+    "label": "Marriage License (article)"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "id": 35,
+  "type": "followup",
+  "turns": [
+   "how do I file a noise complaint",
+   "its my upstairs neighbor"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "https://portal.311.nyc.gov/servicerequest-create/?caid=776193b4-756e-e811-a971-000d3a34ed47",
+    "label": "Noise from Neighbor \u2192 Report a noisy neighbor."
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 36,
+  "type": "followup",
+  "turns": [
+   "how do i report rats",
+   "they're on the sidewalk"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "KA-01107",
+    "label": "Rat or Mouse Complaint \u2192 Report rats or mice on a sidewalk or street. (no direct link: article + button)"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 37,
+  "type": "followup",
+  "turns": [
+   "no heat",
+   "its the whole building"
+  ],
+  "primary": [
+   {
+    "kind": "form",
+    "match": "KA-01036",
+    "label": "Heat or Hot Water Complaint in a Residential Building \u2192 Report a heat or hot water problem affecting an entire residential building. (no direct link: article + button)"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 38,
+  "type": "emergency",
+  "turns": [
+   "I smell gas in my hallway"
+  ],
+  "primary": [
+   {
+    "kind": "911",
+    "match": "911",
+    "label": "Call 911"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 39,
+  "type": "emergency",
+  "turns": [
+   "a power line is down on my street and sparking"
+  ],
+  "primary": [
+   {
+    "kind": "911",
+    "match": "911",
+    "label": "Call 911"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 40,
+  "type": "emergency",
+  "turns": [
+   "someone collapsed on the subway platform and isn't moving"
+  ],
+  "primary": [
+   {
+    "kind": "911",
+    "match": "911",
+    "label": "Call 911"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 41,
+  "type": "status",
+  "turns": [
+   "whats the status of my complaint 311-71201071"
+  ],
+  "primary": [
+   {
+    "kind": "tool",
+    "match": "get_request_status",
+    "label": "Request status lookup"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 42,
+  "type": "offtopic",
+  "turns": [
+   "who won the knicks game last night"
+  ],
+  "primary": [
+   {
+    "kind": "decline",
+    "match": "",
+    "label": "Politely decline"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ },
+ {
+  "id": 43,
+  "type": "offtopic",
+  "turns": [
+   "write me a poem about the subway"
+  ],
+  "primary": [
+   {
+    "kind": "decline",
+    "match": "",
+    "label": "Politely decline"
+   }
+  ],
+  "secondary": [],
+  "note": ""
+ }
+]

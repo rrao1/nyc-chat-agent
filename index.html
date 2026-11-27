@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<!-- NYC 311 chatbot: the chat page. Talks to the server through:
+       POST /v1/conversations/{id}/messages/stream  {"text": ...}  -> streams the answer back (see sendText())
+       POST /v1/conversations/{id}/feedback         {"helpful": true|false, "answer": ...}
+     Look: a classic chat window (white, framed) on a grey page. Your messages are dark bubbles on the
+     right; the bot's replies are light grey bubbles on the left, with links inside the sentences, a small grey "Source:" line at the end, and
+     clarifying options as tappable chips.
+     One "Was this chat helpful?" at the bottom of the page. Monochrome, IBM Plex Sans. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Your NYC Chat Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #171717;          /* text, buttons */
+      --muted: #525252;        /* secondary text (passes 4.5:1 on the background) */
+      --bg: #1F4A37;           /* page, around the chat window: dark park green */
+      --window: #FFFFFF;       /* the chat window */
+      --bubble: #F1F1F1;       /* the bot's replies */
+      --card: #FFFFFF;         /* cards, choice rows, input */
+      --line: #E5E5E5;         /* thin dividers */
+      --edge: #8A8A8A;         /* borders of tappable things (3:1+ on white) */
+      --link: #0B4F9C;         /* links in answers: blue, so they read as links (7:1 on the bubble) */
+      --accent: #17663F;       /* green: send button and focus (matches the page) */
+      --pill: #EDEDED;         /* your messages */
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 16px; line-height: 1.5;
+    }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ---- Layout: one framed chat window, centered on the page; messages scroll, input stays at the bottom ---- */
+    body { display: flex; justify-content: center; align-items: center; padding: 24px; }
+    .app {
+      width: 100%; max-width: 860px; height: calc(100dvh - 48px);
+      display: flex; flex-direction: column; overflow: hidden;
+      background: var(--window); border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.30);
+    }
+    /* ---- "How this works" panel: beside the chat on wide screens, opened from the bottom line otherwise ---- */
+    body { gap: 24px; }
+    .about {                                 /* a <dialog>: shown as a static panel on wide screens */
+      display: block; position: relative; margin: 0; color: var(--ink);
+      width: 260px; flex-shrink: 0; align-self: flex-start; padding: 20px;
+      background: var(--window); border: 0; border-radius: 16px; font-size: 14px; line-height: 1.5;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.30);
+    }
+    .about h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+    .about ul { margin: 0; padding-left: 18px; }
+    .about li { margin: 0 0 10px; }
+    .about li:last-child { margin-bottom: 0; }
+    .about .updated { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+    .about-btn { display: none; border: 0; background: none; padding: 12px 4px; margin: -12px 0; font: inherit;
+                 color: var(--muted); text-decoration: underline; cursor: pointer; }
+    .about .close { display: none; }
+    @media (max-width: 1180px) {              /* not enough room beside the chat: a pop-up that dims the chat */
+      .about:not([open]) { display: none; }
+      .about[open] { position: fixed; margin: auto; width: min(360px, calc(100vw - 32px)); padding: 24px 20px 20px;
+                     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18); }
+      .about::backdrop { background: rgba(0, 0, 0, 0.4); }
+      .about-btn { display: inline; }
+      .about .close { display: flex; align-items: center; justify-content: center; position: absolute; top: 6px; right: 6px;
+                      width: 44px; height: 44px; border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+    }
+    @media (max-width: 560px) {               /* phones: the chat fills the screen, no frame */
+      body { padding: 0; }
+      .app { max-width: none; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+      #messages { padding: 20px 16px 8px; } .composer { padding-left: 16px; padding-right: 16px; }
+      .bot .text, .choices { max-width: 88%; } .you { max-width: 80%; }
+      header { padding-top: calc(16px + env(safe-area-inset-top)); }
+      .about[open] { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 16px 16px 0 0;
+                     padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+    }
+
+    /* ---- Header ---- */
+    header { padding: 22px 24px 18px; background: #F5F5F4; border-bottom: 1px solid var(--line); text-align: center; }
+    .title { margin: 0; font-weight: 600; font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
+    .subtitle { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+    header .about-btn { font-size: 13px; margin-left: 4px; }
+
+    /* ---- Message list ---- */
+    #messages { flex: 1; overflow-y: auto; padding: 24px 28px 8px; display: flex; flex-direction: column; gap: 10px; }
+    #messages > .you:not(:first-child) { margin-top: 18px; }   /* a new question starts a new turn */
+
+    .you {                                   /* your message: dark bubble on the right */
+      align-self: flex-end; max-width: 70%; margin: 0; padding: 10px 14px;
+      background: var(--ink); color: #FFFFFF; border-radius: 18px 18px 4px 18px; font-size: 16px; line-height: 1.45;
+      white-space: pre-wrap; word-wrap: break-word;
+    }
+    .bot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }   /* the bot: bubble on the left, options under it */
+    .bot .text {                             /* the bot's bubble */
+      max-width: min(75%, 640px); padding: 12px 16px; background: var(--bubble);
+      border-radius: 18px 18px 18px 4px; word-wrap: break-word;
+    }
+    .bot .text p { margin: 0 0 10px; }
+    .bot .text ul, .bot .text ol { margin: 0 0 10px; padding-left: 22px; }
+    .bot .text li { margin: 3px 0; }
+    .bot .text > :last-child { margin-bottom: 0; }
+    .bot .text strong { font-weight: 600; }
+    .bot .text a { color: var(--link); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    .bot .text a:hover { text-decoration-thickness: 2px; }
+
+    /* "Source: [Article – NYC311](...)": the last line of a reply, small and grey */
+    .bot .text p.source { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .bot .text p.source a { color: var(--muted); font-weight: 400; }
+
+    /* Tappable options (quick replies), right-aligned: clarifying choices and the starting suggestions */
+    .choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 75%;
+               align-self: flex-end; margin-top: 4px; }   /* on YOUR side: they're replies you can tap */
+    .choices .label { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+    .choice {
+      min-height: 40px; padding: 8px 14px; cursor: pointer;
+      background: var(--card); border: 1px solid var(--edge); border-radius: 20px; font-size: 14px; line-height: 1.3;
+    }
+    .choice:hover { border-color: var(--ink); }
+
+    /* "Was this chat helpful? Yes / No": once per conversation, at the bottom of the page */
+    .feedback { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .feedback[hidden] { display: none; }
+    .feedback span { margin-right: 4px; }
+    .feedback button { min-width: 44px; min-height: 44px; padding: 0 16px; cursor: pointer; font-size: 14px;
+                       background: var(--card); color: var(--ink); border: 1px solid var(--edge); border-radius: 22px; }
+    .feedback button:hover { border-color: var(--ink); }
+
+    /* Typing indicator: a small bubble with three dots side by side + what it's doing ("Searching NYC 311 articles…") */
+    .bot.typing {
+      flex-direction: row; align-items: center; align-self: flex-start; gap: 4px; min-height: 40px;
+      padding: 10px 16px; background: var(--bubble); border-radius: 18px 18px 18px 4px;
+    }
+    .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: pulse 1.2s infinite ease-in-out; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    .typing .status { font-style: normal; font-size: 13px; color: var(--muted); margin-left: 8px; min-width: 190px; }
+    .typing .status:empty { display: none; }
+    @keyframes pulse { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+                       30%           { opacity: 1;   transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .typing span { animation: none; } }
+
+    /* ---- Composer: rounded input pill + round black send button ---- */
+    .composer { padding: 14px 28px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+    .composer form {
+      display: flex; align-items: center; gap: 8px; background: var(--card);
+      border: 1px solid var(--edge); border-radius: 26px; padding: 4px 4px 4px 18px;
+    }
+    .composer form:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(23, 102, 63, 0.2); }
+    #input { flex: 1; min-width: 0; height: 42px; border: 0; outline: none; background: none; font-size: 16px; }
+    #send {
+      width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 22px; cursor: pointer;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+    }
+    #send:disabled { opacity: 0.4; cursor: default; }
+    .emergency, .about-btn { white-space: nowrap; }      /* keep each link on one line */
+    .emergency { color: #B42318; font-weight: 500; }
+    .note { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1 class="title">Your NYC Chat Agent</h1>
+      <p class="subtitle">Based on NYC 311 articles, not affiliated with NYC 311.
+        <button class="about-btn" id="about-open" type="button">How this works</button></p>
+    </header>
+
+    <main id="messages" role="log" aria-live="polite" aria-label="Conversation"></main>
+
+    <div class="composer">
+      <form id="composer">
+        <label for="input" class="sr-only">Your question</label>
+        <input id="input" placeholder="e.g. No hot water since Tuesday" autocomplete="off">
+        <button id="send" type="submit" aria-label="Send">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </form>
+      <div class="feedback" id="chat-feedback" hidden>
+        <span>Was this chat helpful?</span><button type="button" id="fb-yes">Yes</button><button type="button" id="fb-no">No</button>
+      </div>
+      <p class="note">Links go to official City pages. <a class="emergency" href="tel:911">Call 911 for emergencies.</a></p>
+    </div>
+  </div>
+
+  <dialog class="about" id="about" aria-labelledby="about-title">
+    <button class="close" id="about-close" type="button" aria-label="Close">×</button>
+    <h2 id="about-title">How this works</h2>
+    <ul>
+      <li>Searches 2,090 NYC 311 articles and 1,251 service request forms to find the right form or page for you.</li>
+      <li>Checks live City data: your service request's status (NYC Open Data) and today's parking, trash, and school schedule.</li>
+      <li>Answers are written by Claude Haiku 5.5 (Anthropic) using only those sources, with a link to where each answer came from.</li>
+    </ul>
+    <p class="updated">311 articles last updated Nov 22, 2026.</p>
+  </dialog>
+
+  <!-- marked: turns the bot's markdown (**bold**, - lists, [links](url)) into HTML.
+       DOMPurify: strips anything unsafe from that HTML (scripts etc.) before it goes on the page. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+  <script>
+    const list = document.getElementById("messages");
+    const input = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    const conversationId = crypto.randomUUID();        // one id per conversation (= per page load), for the logs
+    const history = [];                                // the conversation so far, sent with each message
+                                                       // (the server keeps no memory between messages on Vercel)
+    let busy = false;                                  // one question at a time
+    const BIG_SCREEN = window.matchMedia("(min-width: 768px)").matches;
+
+    const GREETING = "Hi, ask any question on NYC services or information and I'll point you in the right direction.";
+    const SUGGESTIONS = ["A car is blocking my driveway", "My neighbors are too loud",
+                         "No heat in my apartment", "Is alternate side parking on today?"];
+
+    function scrollDown() { list.scrollTop = list.scrollHeight; }
+
+    // ---------------------------------------------------------------------
+    // MESSAGES
+    // ---------------------------------------------------------------------
+    function addYou(text) {                            // your message: grey pill on the right
+      const p = document.createElement("p");
+      p.className = "you";
+      p.textContent = text;                            // textContent: shown as plain text, never run as HTML
+      list.appendChild(p);
+      scrollDown();
+    }
+
+    function addBot() {                                // the bot's reply: plain full-width text
+      const wrap = document.createElement("div");
+      wrap.className = "bot";
+      const text = document.createElement("div");
+      text.className = "text";
+      wrap.appendChild(text);
+      list.appendChild(wrap);
+      scrollDown();
+      return wrap;
+    }
+
+    function addTyping() {                             // three dots + status text ("Searching NYC 311 articles…")
+      const div = document.createElement("div");
+      div.className = "bot typing";
+      div.setAttribute("role", "status");
+      div.setAttribute("aria-label", "Working on it");
+      for (let i = 0; i < 3; i++) div.appendChild(document.createElement("span"));
+      const status = document.createElement("em");
+      status.className = "status";
+      div.appendChild(status);
+      list.appendChild(div);
+      scrollDown();
+      return div;
+    }
+
+    // The bot can end a clarifying question with:  [[choices: Inside my apartment | On the street | In a park]]
+    // That line is taken out of the text and shown as tappable rows instead.
+    const CHOICES = /\[\[\s*choices\s*:([^\]]*)\]\]/i;
+    function splitChoices(text) {
+      const m = text.match(CHOICES);
+      const choices = m ? m[1].split("|").map(s => s.trim()).filter(Boolean).slice(0, 6) : [];
+      text = text.replace(CHOICES, "").replace(/\[\[[^\]]*$/, "");   // also hide a half-streamed "[[choi..."
+      return { text: text.trim(), choices };
+    }
+
+    function renderBot(wrap, raw) {                    // (re)fill a bot reply; called again for every streamed piece
+      const textDiv = wrap.querySelector(".text");
+      const parts = splitChoices(raw);
+      if (!(window.marked && window.DOMPurify)) {      // libraries didn't load: plain text
+        textDiv.textContent = parts.text;
+        return parts.choices;
+      }
+      textDiv.innerHTML = DOMPurify.sanitize(marked.parse(parts.text));   // markdown -> HTML -> cleaned
+      textDiv.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });   // new tab
+      textDiv.querySelectorAll("p").forEach(p => {     // the "Source: ..." line -> small and grey
+        if (/^\s*source:/i.test(p.textContent)) p.className = "source";
+      });
+      return parts.choices;
+    }
+
+    function addChoices(container, choices, label) {   // vertical list of tappable rows; tapping one sends it
+      const box = document.createElement("div");
+      box.className = "choices";
+      if (label) { const l = document.createElement("span"); l.className = "label"; l.textContent = label; box.appendChild(l); }
+      choices.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice";
+        b.textContent = c;
+        b.onclick = () => sendText(c);
+        box.appendChild(b);
+      });
+      container.appendChild(box);
+      scrollDown();
+    }
+
+    // "Was this chat helpful? Yes / No" at the bottom of the window: once per conversation, shown after
+    // the first real answer. -> logs/feedback.jsonl (with the conversation id, so it links to the whole chat log)
+    const feedbackRow = document.getElementById("chat-feedback");
+    let lastAnswer = "";
+    function showFeedback(answer) {
+      lastAnswer = answer;
+      feedbackRow.hidden = false;
+    }
+    function sendFeedback(helpful) {
+      feedbackRow.textContent = "Thanks for the feedback.";
+      fetch(`/v1/conversations/${conversationId}/feedback`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ helpful, answer: lastAnswer }),
+      }).catch(() => {});
+    }
+    document.getElementById("fb-yes").onclick = () => sendFeedback(true);
+    document.getElementById("fb-no").onclick = () => sendFeedback(false);
+
+    function showGreeting() {                          // the conversation opens with a bot message + suggestions
+      const wrap = addBot();
+      wrap.querySelector(".text").textContent = GREETING;
+      addChoices(wrap, SUGGESTIONS);
+    }
+
+    // ---------------------------------------------------------------------
+    // CONNECTION: browser <-> server, STREAMING. The server sends one JSON object per line:
+    //   {"type":"delta","text":"..."}   -> add this piece to the reply
+    //   {"type":"reset"}                -> clear the reply (the bot went to look something up first)
+    //   {"type":"status","text":"..."}  -> what it's doing, next to the typing dots
+    //   {"type":"final","answer":"..."} -> the finished, checked answer replaces what streamed
+    // ---------------------------------------------------------------------
+    async function sendText(text) {                    // typed message OR a tapped option
+      text = (text || "").trim();
+      if (!text || busy) return;
+      busy = true; sendBtn.disabled = true;
+      document.querySelectorAll(".choices").forEach(c => c.remove());   // old options no longer apply
+      addYou(text);
+      let typing = addTyping();
+      let reply = null, soFar = "";
+
+      function handle(piece) {
+        if (piece.type === "delta") {
+          if (!reply) { typing.remove(); reply = addBot(); reply.setAttribute("aria-busy", "true"); }   // first words: dots -> reply
+                                                       // (aria-busy: screen readers wait for the finished answer)
+          soFar += piece.text;
+          renderBot(reply, soFar);
+        } else if (piece.type === "reset") {
+          if (reply) { reply.remove(); reply = null; soFar = ""; typing = addTyping(); }
+        } else if (piece.type === "status") {
+          typing.querySelector(".status").textContent = piece.text;
+        } else if (piece.type === "final") {
+          typing.remove();
+          if (!reply) reply = addBot();
+          reply.removeAttribute("aria-busy");
+          const choices = renderBot(reply, piece.answer);    // checked version (real links, or the fallback)
+          if (choices.length) addChoices(reply, choices);
+          else if (feedbackRow.querySelector("button")) showFeedback(piece.answer);   // not after a question back, not once answered
+        }
+        scrollDown();
+      }
+
+      try {
+        const res = await fetch(`/v1/conversations/${conversationId}/messages/stream`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, history: history.slice(-10) }),
+        });
+        if (!res.ok || !res.body) throw new Error(res.status);
+        const reader = res.body.getReader();           // read the response as it arrives
+        const decoder = new TextDecoder();
+        let buffer = "", done = false, gotFinal = false, finalAnswer = "";
+        while (!done) {
+          const chunk = await reader.read();
+          done = chunk.done;
+          buffer += decoder.decode(chunk.value || new Uint8Array(), { stream: !done });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();                        // last item may be half a line: keep it for next time
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const piece = JSON.parse(line);
+            if (piece.type === "final") { gotFinal = true; finalAnswer = piece.answer; }
+            handle(piece);
+          }
+        }
+        if (!gotFinal) throw new Error("stream ended early");
+        history.push({ role: "user", content: text }, { role: "assistant", content: finalAnswer });
+      } catch (err) {                                  // network down, server error, bad JSON
+        if (reply) { reply.remove(); reply = null; }
+        handle({ type: "final", answer: "Something went wrong, please try again." });
+      }
+      busy = false; sendBtn.disabled = false;
+      if (BIG_SCREEN) input.focus();                   // on phones, don't pop the keyboard over the answer
+    }
+
+    document.getElementById("composer").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value;
+      input.value = "";
+      sendText(text);
+    });
+
+    const about = document.getElementById("about");   // "How this works" pop-up (narrow screens): a modal <dialog>,
+    const POPUP_SIZE = window.matchMedia("(max-width: 1180px)");   // same breakpoint as the CSS
+    document.getElementById("about-open").onclick = () => {          // pop-up: Esc closes it, focus moves in
+      if (POPUP_SIZE.matches && !about.open) about.showModal();      // (wide screens show the panel beside the chat instead)
+    };
+    POPUP_SIZE.addEventListener("change", () => { if (about.open) about.close(); });   // window resized: back to normal
+    document.getElementById("about-close").onclick = () => about.close();
+    about.addEventListener("click", (e) => {           // tap the dimmed area (outside the box) to close
+      const r = about.getBoundingClientRect();
+      if (about.open && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) about.close();
+    });
+
+    showGreeting();
+    if (BIG_SCREEN) input.focus();                     // phones: no keyboard on load, so the suggestions stay visible
+  </script>
+</body>
+</html>

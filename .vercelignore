@@ -1,0 +1,16 @@
+# Only what the live site needs gets uploaded: server.py, chatbot_311.py, index.html, articles_v2.json, forms.json
+raw_cache/
+eval_results/
+logs/
+articles.json
+articles_v1_backup.json
+*.log
+eval_*.py
+golden_set.json
+routing_eval.json
+routing_eval_draft.md
+ingest_articles.py
+view_results.py
+chatbot_skeleton.py
+mcp_tools.py
+__pycache__/
