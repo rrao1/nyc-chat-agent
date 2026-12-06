@@ -61,13 +61,6 @@ def health():
         out["index_loaded"] = True
     except Exception as e:
         out["index_loaded"] = f"{type(e).__name__}"
-    try:
-        import anthropic
-        anthropic.Anthropic().messages.create(model="claude-haiku-5-5", max_tokens=5,
-                                              messages=[{"role": "user", "content": "hi"}])
-        out["claude_ok"] = True
-    except Exception as e:
-        out["claude_ok"] = f"{type(e).__name__}"
     return out
 
 
