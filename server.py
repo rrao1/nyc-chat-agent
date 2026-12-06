@@ -50,6 +50,27 @@ if not FAKE_LLM:
 # ---------------------------------------------------------------------------
 # PAGE: send the chat page to the browser.
 # ---------------------------------------------------------------------------
+@app.get("/health")                                              # quick check for the live site: yes/no only, never the keys
+def health():
+    files = {f: (HERE / f).exists() for f in ("articles_v2.json", "forms.json", "chatbot_311.py")}
+    out = {"anthropic_key_set": bool(os.environ.get("ANTHROPIC_API_KEY")),
+           "nyc_311_key_set": bool(os.environ.get("NYC_311_API_KEY")), "files": files}
+    try:
+        from chatbot_311 import load_index
+        load_index()
+        out["index_loaded"] = True
+    except Exception as e:
+        out["index_loaded"] = f"{type(e).__name__}"
+    try:
+        import anthropic
+        anthropic.Anthropic().messages.create(model="claude-haiku-5-5", max_tokens=5,
+                                              messages=[{"role": "user", "content": "hi"}])
+        out["claude_ok"] = True
+    except Exception as e:
+        out["claude_ok"] = f"{type(e).__name__}"
+    return out
+
+
 @app.get("/")                                                    # runs when the browser opens http://localhost:8000
 def page():
     return FileResponse(HERE / "index.html")
