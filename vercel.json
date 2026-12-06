@@ -1,0 +1,4 @@
+{
+  "builds": [{ "src": "server.py", "use": "@vercel/python", "config": { "maxDuration": 60 } }],
+  "routes": [{ "src": "/(.*)", "dest": "server.py" }]
+}
