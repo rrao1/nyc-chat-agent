@@ -157,7 +157,7 @@
       background: var(--accent); display: flex; align-items: center; justify-content: center;
     }
     #send:disabled { opacity: 0.4; cursor: default; }
-    .emergency, .about-btn { white-space: nowrap; }      /* keep each link on one line */
+    .emergency, .about-btn { white-space: nowrap; }      /* keep each on one line */
     .emergency { color: #B42318; font-weight: 500; }
     .note { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: center; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -184,7 +184,7 @@
       <div class="feedback" id="chat-feedback" hidden>
         <span>Was this chat helpful?</span><button type="button" id="fb-yes">Yes</button><button type="button" id="fb-no">No</button>
       </div>
-      <p class="note">Links go to official City pages. <a class="emergency" href="tel:911">Call 911 for emergencies.</a></p>
+      <p class="note">Links go to official City pages. <span class="emergency">Call 911 for emergencies.</span></p>
     </div>
   </div>
 
